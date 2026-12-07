@@ -38,7 +38,7 @@ function activate(tab, { updateHash = true } = {}) {
     p.hidden = !on;
   });
   if (tab === 'json' && !mounted.json) {
-    jsonTab.mount();
+    Promise.resolve(jsonTab.mount()).catch((err) => console.error('[devtools] mount JSON gagal', err));
     mounted.json = true;
   }
   if (tab === 'sql' && !mounted.sql) {

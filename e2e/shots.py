@@ -33,6 +33,11 @@ with sync_playwright() as p:
     pg.wait_for_timeout(500)
     pg.click('#json-toolbar [data-act="format"]')
     pg.wait_for_timeout(700)
+    # default split: A text, B tree
+    pg.select_option("#json-mode-b", "tree")
+    pg.wait_for_timeout(800)
+    pg.evaluate("() => document.querySelectorAll('#json-editor-b .jse-button')[3]?.click()")  # expand-all
+    pg.wait_for_timeout(600)
     pg.screenshot(path="/tmp/devtools-live-json.png")
 
     pg.click("#tab-sql")

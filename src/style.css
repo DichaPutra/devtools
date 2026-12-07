@@ -243,14 +243,80 @@ input:focus-visible,
   color: var(--fg-faint);
 }
 
-/* ---------- JSON editor ---------- */
-.editor-wrap {
+/* ---------- JSON split view ---------- */
+.json-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line-soft);
+}
+
+.json-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg);
+  box-shadow: inset 2px 0 0 transparent;
+}
+
+.json-pane.is-active {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.json-pane.is-active .pane-head {
+  background: #1b2531;
+  border-bottom-color: #2b3a4a;
+}
+
+.pane-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--fg-dim);
+}
+
+.json-pane.is-active .pane-label {
+  color: var(--accent);
+}
+
+.pane-docs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--bg-3);
+  border-bottom: 1px solid var(--line-soft);
+  flex-wrap: wrap;
+}
+
+.pane-docs select,
+.pane-docs input {
+  font-size: 11.5px;
+  padding: 4px 6px;
+  max-width: 160px;
+}
+
+.btn.mini {
+  font-size: 11px;
+  padding: 3px 7px;
+}
+
+select.mini {
+  font-size: 11px;
+  padding: 3px 6px;
+}
+
+.editor-host {
   flex: 1;
   min-height: 0;
   position: relative;
 }
 
-#json-editor {
+#json-editor-a,
+#json-editor-b {
   position: absolute;
   inset: 0;
   --jse-theme-color: #0b0e13;
@@ -258,6 +324,21 @@ input:focus-visible,
   --jse-background-color: #0b0e13;
   --jse-font-family: var(--mono);
   --jse-font-size: 13px;
+}
+
+.pane-foot {
+  padding: 4px 10px;
+  color: var(--fg-faint);
+  border-top: 1px solid var(--line-soft);
+  background: var(--bg-2);
+  font-family: var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pane-foot.is-err {
+  color: #ffb3a7;
 }
 
 /* ---------- SQL ---------- */
@@ -403,6 +484,14 @@ input:focus-visible,
   .sql-grid {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
+  }
+  .json-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .pane-docs select,
+  .pane-docs input {
+    max-width: 100%;
   }
   .field span {
     display: none;

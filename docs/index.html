@@ -10,8 +10,8 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%233fb950' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-DENQyNY4.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BlTqE_aU.css">
+    <script type="module" crossorigin src="./assets/index-BKRQmgVW.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DSflqCFn.css">
   </head>
   <body>
     <header class="top">
@@ -45,27 +45,54 @@
           <button class="btn" data-act="load">Load</button>
           <button class="btn danger" data-act="clear">Clear</button>
           <span class="spacer"></span>
-          <button class="btn ghost" data-act="docs" aria-expanded="false">Docs ▾</button>
+          <span class="tiny" id="json-target">pane aktif: A</span>
           <input id="json-file" type="file" accept=".json,.txt,application/json,text/plain" hidden />
         </div>
 
-        <div class="docs-bar" id="json-docs" hidden>
-          <label class="field">
-            <span>Dokumen</span>
-            <select id="json-doc-select" aria-label="Dokumen tersimpan"></select>
-          </label>
-          <label class="field">
-            <span>Simpan sebagai</span>
-            <input id="json-doc-name" type="text" placeholder="nama dokumen" autocomplete="off" spellcheck="false" />
-          </label>
-          <button class="btn" data-act="doc-save">Simpan</button>
-          <button class="btn danger" data-act="doc-delete">Hapus</button>
-          <span class="tiny" id="json-doc-meta"></span>
+        <div class="json-grid">
+          <div class="json-pane" data-pane="a">
+            <div class="pane-head">
+              <span class="pane-label">A</span>
+              <select id="json-mode-a" class="mini" aria-label="Mode pane A">
+                <option value="text" selected>text</option>
+                <option value="tree">tree</option>
+                <option value="table">table</option>
+              </select>
+              <span class="spacer"></span>
+              <button class="btn ghost mini" data-act="pane-docs" data-pane="a" aria-expanded="false">docs ▾</button>
+            </div>
+            <div class="pane-docs" id="json-docs-a" hidden>
+              <select id="json-doc-select-a" aria-label="Dokumen pane A"></select>
+              <input id="json-doc-name-a" type="text" placeholder="nama" autocomplete="off" spellcheck="false" />
+              <button class="btn mini" data-act="doc-save" data-pane="a">simpan</button>
+              <button class="btn danger mini" data-act="doc-delete" data-pane="a">hapus</button>
+            </div>
+            <div class="editor-host"><div id="json-editor-a" class="jse-theme-dark"></div></div>
+            <div class="pane-foot tiny" id="json-foot-a"></div>
+          </div>
+
+          <div class="json-pane" data-pane="b">
+            <div class="pane-head">
+              <span class="pane-label">B</span>
+              <select id="json-mode-b" class="mini" aria-label="Mode pane B">
+                <option value="text">text</option>
+                <option value="tree" selected>tree</option>
+                <option value="table">table</option>
+              </select>
+              <span class="spacer"></span>
+              <button class="btn ghost mini" data-act="pane-docs" data-pane="b" aria-expanded="false">docs ▾</button>
+            </div>
+            <div class="pane-docs" id="json-docs-b" hidden>
+              <select id="json-doc-select-b" aria-label="Dokumen pane B"></select>
+              <input id="json-doc-name-b" type="text" placeholder="nama" autocomplete="off" spellcheck="false" />
+              <button class="btn mini" data-act="doc-save" data-pane="b">simpan</button>
+              <button class="btn danger mini" data-act="doc-delete" data-pane="b">hapus</button>
+            </div>
+            <div class="editor-host"><div id="json-editor-b" class="jse-theme-dark"></div></div>
+            <div class="pane-foot tiny" id="json-foot-b"></div>
+          </div>
         </div>
 
-        <div class="editor-wrap">
-          <div id="json-editor" class="jse-theme-dark"></div>
-        </div>
         <div class="status" id="json-status"><span class="pill">siap</span></div>
       </section>
 

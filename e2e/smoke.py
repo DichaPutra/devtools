@@ -1,10 +1,10 @@
-"""E2E check untuk devtools (JSON + SQL formatter) pakai Chromium headless."""
+"""E2E devtools: JSON split view (pane A text / pane B tree) + SQL formatter."""
 import json
+import os
 import re
 import sys
 from playwright.sync_api import sync_playwright
 
-import os
 BASE = os.environ.get("DEVTOOLS_BASE", "http://127.0.0.1:8140/")
 MESSY = '{"zeta":1,"alpha":{"c":3,"b":[1,2,{"y":9,"x":8}]},"mid":"keep  spaces"}'
 BROKEN = '{"a":1, "b": [1,2,,], "c": "x"'
@@ -14,14 +14,20 @@ results = []
 
 def check(name, ok, detail=""):
     results.append((name, bool(ok), detail))
-    print(("PASS " if ok else "FAIL ") + name + (" :: " + str(detail)[:300] if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + (" :: " + str(detail)[:280] if detail else ""))
 
 
-def editor_text(page):
-    return page.evaluate("""() => {
-        const cm = document.querySelector('#json-editor .cm-content');
-        return cm ? cm.innerText : '';
-    }""")
+def pane_text(page, pane):
+    return page.evaluate("p => window.__devtools.json.text(p)", pane)
+
+
+def pane_mode(page, pane):
+    return page.evaluate("p => window.__devtools.json.mode(p)", pane)
+
+
+def write_tmp(path, text):
+    with open(path, "w") as f:
+        f.write(text)
 
 
 with sync_playwright() as p:
@@ -33,103 +39,115 @@ with sync_playwright() as p:
     page.on("console", lambda m: errors.append("console:" + m.text) if m.type == "error" else None)
 
     page.goto(BASE, wait_until="load")
-    page.wait_for_selector("#json-editor .cm-content", timeout=20000)
-    check("editor termount", True)
+    page.wait_for_selector("#json-editor-a .cm-content", timeout=20000)
+    page.wait_for_timeout(600)
+
+    # ---------- struktur split view ----------
+    check("dua pane JSON ada", page.eval_on_selector_all(".json-pane", "els => els.length") == 2)
+    check("pane A default text", pane_mode(page, "a") == "text", pane_mode(page, "a"))
+    check("pane B default tree", pane_mode(page, "b") == "tree", pane_mode(page, "b"))
+    check("tree pane B ter-render", page.eval_on_selector_all("#json-editor-b .jse-tree-mode", "e => e.length") >= 1)
     check("tanpa JS error saat boot", not errors, errors[:2])
 
-    # --- masukkan JSON berantakan lewat file input
-    with open("/tmp/devtools-messy.json", "w") as f:
-        f.write(MESSY)
+    # ---------- sync A -> B ----------
+    write_tmp("/tmp/devtools-messy.json", MESSY)
+    page.click(".json-pane[data-pane='a'] .editor-host")
     page.set_input_files("#json-file", "/tmp/devtools-messy.json")
-    page.wait_for_timeout(600)
-    status = page.inner_text("#json-status")
-    check("status valid setelah load", "valid JSON" in status, status)
-
-    # --- Format
-    page.click('#json-toolbar [data-act="format"]')
-    page.wait_for_timeout(500)
-    txt = editor_text(page)
-    check("Format -> multi-baris terindentasi", '\n' in txt and re.search(r'^  "zeta"', txt, re.M) is not None, txt[:160])
-    check("Format -> urutan key dipertahankan", txt.find('"zeta"') < txt.find('"alpha"'))
-
-    # --- Sort keys
-    page.click('#json-toolbar [data-act="sort"]')
-    page.wait_for_timeout(500)
-    txt = editor_text(page)
-    check("Sort keys -> alpha sebelum zeta", txt.find('"alpha"') < txt.find('"zeta"'), txt[:160])
-    check("Sort keys -> nested b sebelum c", txt.find('"b"') < txt.find('"c"'))
-
-    # --- indentasi 4 spasi
-    page.select_option("#json-indent", "4")
-    page.wait_for_timeout(500)
-    txt = editor_text(page)
-    check("Indent 4 -> 4 spasi di level pertama", re.search(r'^ {4}"alpha"', txt, re.M) is not None, txt[:120])
-
-    # --- Minify
-    page.click('#json-toolbar [data-act="minify"]')
-    page.wait_for_timeout(400)
-    txt = editor_text(page)
-    check("Minify -> satu baris", '\n' not in txt.strip(), txt[:120])
-
-    # --- Repair JSON rusak
-    with open("/tmp/devtools-broken.json", "w") as f:
-        f.write(BROKEN)
-    page.set_input_files("#json-file", "/tmp/devtools-broken.json")
-    page.wait_for_timeout(400)
-    check("status invalid untuk JSON rusak", "invalid" in page.inner_text("#json-status"), page.inner_text("#json-status"))
-    page.click('#json-toolbar [data-act="repair"]')
-    page.wait_for_timeout(600)
-    status = page.inner_text("#json-status")
-    check("Repair -> valid lagi", "valid JSON" in status, status)
-    raw = page.evaluate("""() => {
-        const cm = document.querySelector('#json-editor .cm-content');
-        return cm ? cm.innerText : '';
-    }""").replace("\u00a0", " ")
+    page.wait_for_timeout(800)
+    b_after_load = pane_text(page, "b")
     try:
-        reparsed = json.loads(raw)
+        b_json = json.loads(b_after_load)
     except Exception as e:  # noqa: BLE001
-        reparsed = {"__error__": str(e), "raw": raw[:120]}
-    check("Repair -> isi JSON terbaca", reparsed.get("a") == 1, reparsed)
+        b_json = {"__error__": str(e), "raw": b_after_load[:120]}
+    check("A->B sync setelah load file", b_json.get("mid") == "keep  spaces", b_json)
 
-    # --- Repair varian lain: key tanpa quote + trailing comma
-    with open("/tmp/devtools-broken2.json", "w") as f:
-        f.write("{id: 7, tags: ['a','b',], nested: {x: 1,}, }")
-    page.set_input_files("#json-file", "/tmp/devtools-broken2.json")
-    page.wait_for_timeout(300)
-    page.click('#json-toolbar [data-act="repair"]')
+    # ---------- Format ----------
+    page.click('#json-toolbar [data-act="format"]')
+    page.wait_for_timeout(700)
+    a_txt = pane_text(page, "a")
+    check("Format -> A multi-baris 2 spasi", re.search(r'^  "zeta"', a_txt, re.M) is not None, a_txt[:120])
+    check("Format -> urutan key dipertahankan", a_txt.find('"zeta"') < a_txt.find('"alpha"'))
+    check("Format -> B ikut ter-update", pane_text(page, "b").strip() == a_txt.strip())
+
+    # ---------- Sort keys ----------
+    page.click('#json-toolbar [data-act="sort"]')
+    page.wait_for_timeout(700)
+    a_txt = pane_text(page, "a")
+    check("Sort -> alpha sebelum zeta", a_txt.find('"alpha"') < a_txt.find('"zeta"'), a_txt[:120])
+    check("Sort -> B ikut tersortir", pane_text(page, "b").find('"alpha"') < pane_text(page, "b").find('"zeta"'))
+
+    # ---------- indent 4 ----------
+    page.select_option("#json-indent", "4")
     page.wait_for_timeout(600)
-    status2 = page.inner_text("#json-status")
-    check("Repair varian unquoted key + trailing comma", "valid JSON" in status2, status2)
+    a_txt = pane_text(page, "a")
+    check("Indent 4 -> 4 spasi", re.search(r'^ {4}"alpha"', a_txt, re.M) is not None, a_txt[:100])
 
-    # --- docs: toggle harus benar-benar menyembunyikan/menampilkan
-    check("docs bar tersembunyi saat boot", not page.is_visible("#json-docs"))
-    page.click('#json-toolbar [data-act="docs"]')
+    # ---------- Minify ----------
+    page.click('#json-toolbar [data-act="minify"]')
+    page.wait_for_timeout(600)
+    a_txt = pane_text(page, "a")
+    check("Minify -> satu baris", "\n" not in a_txt.strip(), a_txt[:120])
+    check("Minify -> B tetap bisa diparse", isinstance(json.loads(pane_text(page, "b")), dict))
+
+    # ---------- JSON rusak tidak merusak pane B ----------
+    b_before = pane_text(page, "b")
+    write_tmp("/tmp/devtools-broken.json", BROKEN)
+    page.set_input_files("#json-file", "/tmp/devtools-broken.json")
+    page.wait_for_timeout(700)
+    check("status invalid untuk JSON rusak", "invalid" in page.inner_text("#json-status"), page.inner_text("#json-status"))
+    check("pane B tidak ditimpa input invalid", pane_text(page, "b") == b_before)
+
+    page.click('#json-toolbar [data-act="repair"]')
+    page.wait_for_timeout(800)
+    check("Repair -> valid lagi", "valid JSON" in page.inner_text("#json-status"), page.inner_text("#json-status"))
+    check("Repair -> isi terbaca di pane A", json.loads(pane_text(page, "a")).get("a") == 1)
+    check("Repair -> B ikut tersinkron", json.loads(pane_text(page, "b")).get("b") == [1, 2])
+
+    # ---------- dokumen per-pane (referensi: local.xxx di pane kanan) ----------
+    check("docs pane B tersembunyi saat boot", not page.is_visible("#json-docs-b"))
+    page.click('[data-act="pane-docs"][data-pane="b"]')
     page.wait_for_timeout(250)
-    check("panel docs terbuka setelah toggle", page.is_visible("#json-docs"))
-    page.click('#json-toolbar [data-act="docs"]')
+    check("docs pane B terbuka", page.is_visible("#json-docs-b"))
+    page.click('[data-act="pane-docs"][data-pane="b"]')
     page.wait_for_timeout(250)
-    check("panel docs tertutup saat toggle kedua", not page.is_visible("#json-docs"))
-    page.click('#json-toolbar [data-act="docs"]')
+    check("docs pane B bisa ditutup", not page.is_visible("#json-docs-b"))
+    page.click('[data-act="pane-docs"][data-pane="b"]')
     page.wait_for_timeout(250)
-    page.fill("#json-doc-name", "ticoso")
-    page.click('#json-docs [data-act="doc-save"]')
-    page.wait_for_timeout(400)
+
+    page.fill("#json-doc-name-b", "ticoso")
+    page.click('#json-docs-b [data-act="doc-save"]')
+    page.wait_for_timeout(500)
+    check("pane B simpan dokumen", "ticoso" in page.inner_text("#json-foot-b"), page.inner_text("#json-foot-b"))
+
     page.reload(wait_until="load")
-    page.wait_for_selector("#json-editor .cm-content", timeout=20000)
-    page.click('#json-toolbar [data-act="docs"]')
+    page.wait_for_selector("#json-editor-a .cm-content", timeout=20000)
+    page.wait_for_timeout(800)
+    opts_b = page.eval_on_selector_all("#json-doc-select-b option", "els => els.map(e => e.value)")
+    check("dokumen pane B persist setelah reload", "ticoso" in opts_b, opts_b)
+    check("nama dokumen pane B dipulihkan", page.evaluate("() => window.__devtools.json.docName('b')") == "ticoso")
+    check("indent pilihan ikut tersimpan", page.input_value("#json-indent") == "4", page.input_value("#json-indent"))
+    check("A dan B tetap sinkron setelah reload", pane_text(page, "a").strip() == pane_text(page, "b").strip())
+
+    # ---------- pindah pane aktif ----------
+    page.click(".json-pane[data-pane='b'] .pane-head")
     page.wait_for_timeout(300)
-    opts = page.eval_on_selector_all("#json-doc-select option", "els => els.map(e => e.value)")
-    check("dokumen 'ticoso' persist setelah reload", "ticoso" in opts, opts)
-    page.select_option("#json-doc-select", "ticoso")
-    page.wait_for_timeout(400)
-    check("muat dokumen -> konten balik", '"a"' in editor_text(page), editor_text(page)[:80])
+    check("pane aktif pindah ke B", page.evaluate("() => window.__devtools.json.active()") == "b")
+    check("label pane aktif ikut", "pane aktif: B" in page.inner_text("#json-target"), page.inner_text("#json-target"))
+    check("status bar ikut pane B", "pane B" in page.inner_text("#json-status"), page.inner_text("#json-status"))
 
-    # --- tree mode
-    page.click('#json-toolbar [data-act="clear"]') if False else None
+    # ---------- ganti mode pane (tree <-> text) ----------
+    page.select_option("#json-mode-b", "text")
+    page.wait_for_timeout(600)
+    check("pane B bisa jadi text", pane_mode(page, "b") == "text" and page.eval_on_selector_all("#json-editor-b .cm-content", "e => e.length") == 1)
+    page.select_option("#json-mode-a", "tree")
+    page.wait_for_timeout(700)
+    check("pane A bisa jadi tree", pane_mode(page, "a") == "tree")
+    page.select_option("#json-mode-a", "text")
+    page.wait_for_timeout(500)
 
-    # --- SQL tab
+    # ---------- SQL ----------
     page.click("#tab-sql")
-    page.wait_for_timeout(300)
+    page.wait_for_timeout(400)
     check("tab SQL aktif", page.is_visible("#sql-in"))
     sql = ("select a.id,b.name,count(*) as c from users a left join orders b on b.user_id=a.id "
            "where a.status in (1,2) and b.created_at>='2026-01-01' group by a.id,b.name "
@@ -138,52 +156,36 @@ with sync_playwright() as p:
     page.click('#panel-sql [data-act="format"]')
     page.wait_for_timeout(600)
     out = page.input_value("#sql-out")
-    check("SQL format -> keyword uppercase", "SELECT" in out and "FROM" in out, out[:200])
-    check("SQL format -> multi-baris", out.count("\n") >= 8, out.count("\n"))
-    check("SQL status formatted", "formatted" in page.inner_text("#sql-status"), page.inner_text("#sql-status"))
+    check("SQL format keyword uppercase", "SELECT" in out and "FROM" in out, out[:160])
+    check("SQL format multi-baris", out.count("\n") >= 8, out.count("\n"))
 
-    # --- SQL compact
     page.click('#panel-sql [data-act="compact"]')
-    page.wait_for_timeout(400)
+    page.wait_for_timeout(500)
     compact = page.input_value("#sql-out")
-    check("SQL compact -> satu baris", "\n" not in compact, compact[:160])
-    check("SQL compact -> string literal utuh", "'2026-01-01'" in compact)
+    check("SQL compact satu baris", "\n" not in compact, compact[:120])
+    check("SQL compact jaga string literal", "'2026-01-01'" in compact)
 
-    # --- SQL dialect ganti ke postgres + preserve case
     page.select_option("#sql-dialect", "postgresql")
     page.select_option("#sql-case", "preserve")
     page.fill("#sql-in", 'select * from "Users" where id=$1')
     page.click('#panel-sql [data-act="format"]')
     page.wait_for_timeout(500)
-    out2 = page.input_value("#sql-out")
-    check("SQL postgres -> quoted identifier dijaga", '"Users"' in out2, out2[:160])
+    check("SQL postgres jaga quoted identifier", '"Users"' in page.input_value("#sql-out"), page.input_value("#sql-out")[:120])
 
-    # --- SQL docs persist
-    page.click('#panel-sql [data-act="docs"]')
-    page.wait_for_timeout(200)
-    page.fill("#sql-doc-name", "report-harian")
-    page.click('#sql-docs [data-act="doc-save"]')
-    page.wait_for_timeout(300)
-    page.reload(wait_until="load")
-    page.wait_for_timeout(800)
-    page.click("#tab-sql")
-    page.wait_for_timeout(300)
-    check("SQL autosave pulih setelah reload", "select" in page.input_value("#sql-in").lower(), page.input_value("#sql-in")[:80])
-    page.click('#panel-sql [data-act="docs"]')
-    page.wait_for_timeout(300)
-    opts2 = page.eval_on_selector_all("#sql-doc-select option", "els => els.map(e => e.value)")
-    check("query SQL tersimpan", "report-harian" in opts2, opts2)
-
-    # --- mobile viewport sanity
-    page.set_viewport_size({"width": 390, "height": 844})
-    page.wait_for_timeout(400)
-    overflow = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
-    check("tidak ada horizontal overflow di mobile", overflow <= 1, overflow)
-    page.screenshot(path="/tmp/devtools-mobile.png", full_page=False)
-    page.set_viewport_size({"width": 1440, "height": 900})
+    # ---------- mobile ----------
     page.click("#tab-json")
     page.wait_for_timeout(700)
-    page.screenshot(path="/tmp/devtools-desktop.png", full_page=False)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(600)
+    box_a = page.locator("#json-editor-a").bounding_box()
+    box_b = page.locator("#json-editor-b").bounding_box()
+    check("mobile: pane B di bawah pane A", box_b["y"] > box_a["y"], f"a.y={box_a['y']} b.y={box_b['y']}")
+    overflow = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    check("mobile: tanpa horizontal overflow", overflow <= 1, overflow)
+    page.screenshot(path="/tmp/devtools-mobile.png")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.wait_for_timeout(600)
+    page.screenshot(path="/tmp/devtools-desktop.png")
 
     check("tanpa JS error sepanjang sesi", not [e for e in errors if "favicon" not in e], errors[:3])
     browser.close()

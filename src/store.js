@@ -60,6 +60,14 @@ export function setLastDoc(tab, name) {
   return safeSet(`docs.last.${tab}`, name || '');
 }
 
+export function getSetting(key, fallback) {
+  return safeGet(`setting.${key}`, fallback);
+}
+
+export function setSetting(key, value) {
+  return safeSet(`setting.${key}`, value);
+}
+
 export function bytesOf(text) {
   return new Blob([text]).size;
 }
