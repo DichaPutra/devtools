@@ -20,6 +20,13 @@ Live: <https://devtools.dichaputra.my.id>
 - Dokumen bernama di localStorage **per pane** (autosave + daftar dokumen), meniru
   perilaku `local.<nama>` di jsoneditoronline
 
+**Tema warna**
+- 5 pilihan: *One Dark Pro* (default), *Dracula*, *Nord*, *Gruvbox Dark*, *Tokyo Night*
+- Satu select di header; pilihan disimpan di localStorage dan diterapkan sebelum paint
+  (inline script) supaya tidak ada flash warna default saat reload
+- Tema berlaku ke chrome **dan** editor: token warna dipetakan ke variabel
+  `--jse-*` milik vanilla-jsoneditor lewat satu blok `[data-theme] .jse-theme-dark`
+
 **Tab SQL**
 - `sql-formatter`: MySQL, MariaDB, PostgreSQL, Oracle PL/SQL, SQL Server, SQLite, BigQuery, Snowflake, Redshift, Spark, Trino
 - Keyword case UPPER / lower / preserve, indent 2 atau 4
