@@ -1,18 +1,220 @@
 :root {
-  --bg: #0b0e13;
-  --bg-2: #11161d;
-  --bg-3: #161d26;
-  --line: #232c38;
-  --line-soft: #1a222c;
-  --fg: #d5dde7;
-  --fg-dim: #8b98a8;
-  --fg-faint: #5d6a7a;
-  --accent: #3fb950;
-  --accent-dim: #1f6f2f;
-  --danger: #f0553f;
-  --warn: #d8a336;
   --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+
+  /* turunan — dihitung dari palet tema aktif, jadi tidak perlu ditulis per tema */
+  --bg-4: color-mix(in srgb, var(--fg) 9%, var(--bg-3));
+  --line-strong: color-mix(in srgb, var(--fg) 24%, var(--bg));
+  --accent-dim: color-mix(in srgb, var(--accent) 40%, var(--bg));
+  --accent-strong: color-mix(in srgb, var(--accent) 68%, var(--bg));
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  --danger-dim: color-mix(in srgb, var(--danger) 38%, var(--bg));
+  --danger-soft: color-mix(in srgb, var(--danger) 11%, var(--bg));
+  --ok-soft: color-mix(in srgb, var(--ok) 11%, var(--bg));
+}
+
+/* ============ tema ============
+   Default One Dark Pro (VSCode). Blok tema hanya berisi token warna;
+   pemetaan ke variabel editor dilakukan sekali di blok [data-theme] .jse-theme-dark. */
+
+[data-theme='one-dark'] {
+  --bg: #282c34;
+  --bg-2: #21252b;
+  --bg-3: #2f343d;
+  --line: #3e4451;
+  --line-soft: #333941;
+  --fg: #abb2bf;
+  --fg-dim: #8b93a3;
+  --fg-faint: #5f6673;
+  --accent: #61afef;
+  --accent-hl: #7cbcf3;
+  --accent-fg: #10161f;
+  --danger: #e06c75;
+  --warn: #e5c07b;
+  --ok: #98c379;
+  --sql-fg: #98c379;
+  --syn-key: #e06c75;
+  --syn-string: #98c379;
+  --syn-number: #d19a66;
+  --syn-boolean: #c678dd;
+  --syn-null: #56b6c2;
+  --syn-url: #56b6c2;
+  --syn-delim: #7f8794;
+}
+
+[data-theme='dracula'] {
+  --bg: #282a36;
+  --bg-2: #21222c;
+  --bg-3: #343746;
+  --line: #44475a;
+  --line-soft: #383a4a;
+  --fg: #f8f8f2;
+  --fg-dim: #b9bccc;
+  --fg-faint: #6272a4;
+  --accent: #bd93f9;
+  --accent-hl: #cba9fb;
+  --accent-fg: #1d1f27;
+  --danger: #ff5555;
+  --warn: #f1fa8c;
+  --ok: #50fa7b;
+  --sql-fg: #50fa7b;
+  --syn-key: #ff79c6;
+  --syn-string: #f1fa8c;
+  --syn-number: #bd93f9;
+  --syn-boolean: #8be9fd;
+  --syn-null: #ff79c6;
+  --syn-url: #8be9fd;
+  --syn-delim: #8b8fa8;
+}
+
+[data-theme='nord'] {
+  --bg: #2e3440;
+  --bg-2: #292e39;
+  --bg-3: #3b4252;
+  --line: #434c5e;
+  --line-soft: #3a4150;
+  --fg: #d8dee9;
+  --fg-dim: #aab3c2;
+  --fg-faint: #7b8698;
+  --accent: #88c0d0;
+  --accent-hl: #9dd0dd;
+  --accent-fg: #1b2230;
+  --danger: #bf616a;
+  --warn: #ebcb8b;
+  --ok: #a3be8c;
+  --sql-fg: #a3be8c;
+  --syn-key: #8fbcbb;
+  --syn-string: #a3be8c;
+  --syn-number: #b48ead;
+  --syn-boolean: #81a1c1;
+  --syn-null: #81a1c1;
+  --syn-url: #5e81ac;
+  --syn-delim: #8b95a6;
+}
+
+[data-theme='gruvbox'] {
+  --bg: #282828;
+  --bg-2: #1d2021;
+  --bg-3: #32302f;
+  --line: #3c3836;
+  --line-soft: #32302f;
+  --fg: #ebdbb2;
+  --fg-dim: #bdae93;
+  --fg-faint: #928374;
+  --accent: #fabd2f;
+  --accent-hl: #fbc94f;
+  --accent-fg: #1d2021;
+  --danger: #fb4934;
+  --warn: #d79921;
+  --ok: #b8bb26;
+  --sql-fg: #b8bb26;
+  --syn-key: #83a598;
+  --syn-string: #b8bb26;
+  --syn-number: #d3869b;
+  --syn-boolean: #fabd2f;
+  --syn-null: #fe8019;
+  --syn-url: #8ec07c;
+  --syn-delim: #a89984;
+}
+
+[data-theme='tokyo-night'] {
+  --bg: #1a1b26;
+  --bg-2: #16161e;
+  --bg-3: #24283b;
+  --line: #2f334d;
+  --line-soft: #262b40;
+  --fg: #c0caf5;
+  --fg-dim: #a9b1d6;
+  --fg-faint: #565f89;
+  --accent: #7aa2f7;
+  --accent-hl: #92b4f9;
+  --accent-fg: #0d1020;
+  --danger: #f7768e;
+  --warn: #e0af68;
+  --ok: #9ece6a;
+  --sql-fg: #9ece6a;
+  --syn-key: #7aa2f7;
+  --syn-string: #9ece6a;
+  --syn-number: #ff9e64;
+  --syn-boolean: #bb9af7;
+  --syn-null: #ff9e64;
+  --syn-url: #7dcfff;
+  --syn-delim: #7b85ad;
+}
+/* pemetaan token tema -> variabel vanilla-jsoneditor.
+   Selector [data-theme] .jse-theme-dark (0,2,0) sengaja lebih spesifik dari
+   .jse-theme-dark bawaan library (0,1,0), supaya variabel tema yang menang. */
+/* Segmen mode aktif (text/tree/table) — library memakai --jse-menu-color sebagai
+   latar, yang membuat blok abu/putih terang. Override langsung dengan spesifisitas
+   lebih tinggi (0,3,0) supaya hasilnya tonal gelap + teks normal. */
+[data-theme] .jse-group-button.jse-selected {
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg-3));
+  color: var(--fg);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+
+[data-theme] .jse-group-button:hover,
+[data-theme] .jse-menu .jse-button.jse-group-button:focus {
+  background: var(--bg-4);
+}
+
+[data-theme] .jse-theme-dark {
+  --jse-theme: dark;
+  --jse-theme-color: var(--accent);
+  --jse-theme-color-highlight: var(--accent-hl);
+  --jse-background-color: var(--bg);
+  --jse-text-color: var(--fg);
+  --jse-text-color-inverse: var(--accent-fg);
+  --jse-main-border: 1px solid var(--line);
+  /* dipakai library sebagai border + latar segmen aktif; jangan pakai --fg
+     (itu sebabnya tombol text/tree/table sempat jadi blok abu terang) */
+  --jse-menu-color: var(--line-strong);
+  --jse-panel-background: var(--bg-2);
+  --jse-panel-background-border: 1px solid var(--line);
+  --jse-panel-border: 1px solid var(--line-soft);
+  --jse-panel-color: var(--fg);
+  --jse-panel-color-readonly: var(--fg-faint);
+  --jse-panel-button-background-highlight: var(--line);
+  --jse-panel-button-color-highlight: var(--fg);
+  --jse-input-background: var(--bg-3);
+  --jse-input-border: 1px solid var(--line);
+  --jse-modal-background: var(--bg-2);
+  --jse-modal-code-background: var(--bg-3);
+  --jse-context-menu-background: var(--bg-2);
+  --jse-context-menu-background-highlight: var(--bg-3);
+  --jse-context-menu-separator-color: var(--line);
+  --jse-context-menu-color: var(--fg);
+  --jse-navigation-bar-background: var(--line);
+  --jse-navigation-bar-background-highlight: var(--line-strong);
+  --jse-navigation-bar-dropdown-color: var(--fg);
+  --jse-tooltip-background: var(--bg-3);
+  --jse-tooltip-color: var(--fg);
+  --jse-selection-background-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  --jse-selection-background-inactive-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  --jse-active-line-background-color: var(--bg-3);
+  --jse-hover-background-color: var(--bg-4);
+  --jse-key-color: var(--syn-key);
+  --jse-value-color: var(--fg);
+  --jse-value-color-string: var(--syn-string);
+  --jse-value-color-number: var(--syn-number);
+  --jse-value-color-boolean: var(--syn-boolean);
+  --jse-value-color-null: var(--syn-null);
+  --jse-value-color-url: var(--syn-url);
+  --jse-delimiter-color: var(--syn-delim);
+  --jse-button-background: var(--line);
+  --jse-button-color: var(--fg);
+  --jse-button-background-highlight: var(--line-strong);
+  --jse-tag-background: var(--line);
+  --jse-tag-color: var(--fg);
+  --jse-a-color: var(--accent);
+  --jse-a-color-highlight: var(--accent-hl);
+  --jse-search-match-background-color: color-mix(in srgb, var(--warn) 35%, transparent);
+  --jse-search-match-color: var(--fg);
+  --jse-table-header-background: var(--bg-2);
+  --jse-table-header-background-highlight: var(--bg-3);
+  --jse-table-row-odd-background: var(--bg-2);
+  --jse-collapsed-items-background-color: var(--bg-2);
+  --jse-collapsed-items-selected-background-color: var(--bg-3);
 }
 
 * {
@@ -69,7 +271,7 @@ body {
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 8px rgba(63, 185, 80, 0.6);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .tabs {
@@ -110,7 +312,7 @@ body {
   letter-spacing: 0.06em;
   color: var(--accent);
   border: 1px solid var(--accent-dim);
-  background: rgba(63, 185, 80, 0.08);
+  background: var(--accent-soft);
   padding: 3px 8px;
   border-radius: 999px;
   white-space: nowrap;
@@ -167,31 +369,33 @@ main {
 }
 
 .btn:hover {
-  background: #1d2733;
-  border-color: #33404f;
+  background: var(--bg-4);
+  border-color: var(--line-strong);
 }
 
 .btn:active {
   transform: translateY(0.5px);
 }
 
+/* tonal, bukan blok accent penuh — lebih dekat ke tombol VSCode */
 .btn.primary {
-  background: var(--accent-dim);
-  border-color: #2d8a3e;
-  color: #eafbef;
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg-3));
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--bg));
+  color: var(--accent);
 }
 
 .btn.primary:hover {
-  background: #27803a;
+  background: color-mix(in srgb, var(--accent) 30%, var(--bg-3));
+  border-color: var(--accent);
 }
 
 .btn.danger {
-  color: #ff9d8f;
-  border-color: #4a2622;
+  color: var(--danger);
+  border-color: var(--danger-dim);
 }
 
 .btn.danger:hover {
-  background: #2a1714;
+  background: var(--danger-soft);
 }
 
 .btn.ghost {
@@ -266,8 +470,8 @@ input:focus-visible,
 }
 
 .json-pane.is-active .pane-head {
-  background: #1b2531;
-  border-bottom-color: #2b3a4a;
+  background: var(--bg-3);
+  border-bottom-color: var(--accent-dim);
 }
 
 .pane-label {
@@ -319,9 +523,6 @@ select.mini {
 #json-editor-b {
   position: absolute;
   inset: 0;
-  --jse-theme-color: #0b0e13;
-  --jse-panel-background: #11161d;
-  --jse-background-color: #0b0e13;
   --jse-font-family: var(--mono);
   --jse-font-size: 13px;
 }
@@ -338,7 +539,7 @@ select.mini {
 }
 
 .pane-foot.is-err {
-  color: #ffb3a7;
+  color: var(--danger);
 }
 
 /* ---------- SQL ---------- */
@@ -389,7 +590,7 @@ select.mini {
 
 .pane textarea:focus {
   outline: none;
-  background: #0d1117;
+  background: var(--bg-2);
 }
 
 .pane textarea::placeholder {
@@ -397,8 +598,8 @@ select.mini {
 }
 
 #sql-out {
-  color: #9fe6ab;
-  background: #0a0f14;
+  color: var(--sql-fg);
+  background: var(--bg-2);
 }
 
 /* ---------- status ---------- */
@@ -427,15 +628,15 @@ select.mini {
 }
 
 .pill.ok {
-  color: #8fe39c;
-  border-color: var(--accent-dim);
-  background: rgba(63, 185, 80, 0.07);
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 42%, var(--bg));
+  background: var(--ok-soft);
 }
 
 .pill.err {
-  color: #ffb3a7;
-  border-color: #5a2b25;
-  background: rgba(240, 85, 63, 0.09);
+  color: var(--danger);
+  border-color: var(--danger-dim);
+  background: var(--danger-soft);
 }
 
 /* ---------- toast ---------- */
@@ -444,7 +645,7 @@ select.mini {
   left: 50%;
   bottom: 24px;
   transform: translate(-50%, 8px);
-  background: #1b2531;
+  background: var(--bg-3);
   color: var(--fg);
   border: 1px solid var(--line);
   border-radius: 8px;

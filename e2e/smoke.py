@@ -25,6 +25,19 @@ def pane_mode(page, pane):
     return page.evaluate("p => window.__devtools.json.mode(p)", pane)
 
 
+THEMES = {
+    "one-dark": (40, 44, 52),
+    "dracula": (40, 42, 54),
+    "nord": (46, 52, 64),
+    "gruvbox": (40, 40, 40),
+    "tokyo-night": (26, 27, 38),
+}
+
+
+def rgb(t):
+    return "rgb(%d, %d, %d)" % t
+
+
 def write_tmp(path, text):
     with open(path, "w") as f:
         f.write(text)
@@ -144,6 +157,29 @@ with sync_playwright() as p:
     check("pane A bisa jadi tree", pane_mode(page, "a") == "tree")
     page.select_option("#json-mode-a", "text")
     page.wait_for_timeout(500)
+
+    # ---------- tema warna ----------
+    for name, expected in THEMES.items():
+        page.select_option("#theme-select", name)
+        page.wait_for_timeout(300)
+        attr = page.evaluate("() => document.documentElement.dataset.theme")
+        body_bg = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
+        jse_bg = page.evaluate(
+            "() => getComputedStyle(document.getElementById('json-editor-a')).getPropertyValue('--jse-background-color').trim()"
+        )
+        check("tema %s -> data-theme" % name, attr == name, attr)
+        check("tema %s -> body bg" % name, body_bg.replace(" ", "") == rgb(expected).replace(" ", ""), body_bg)
+        check("tema %s -> editor jse bg" % name, jse_bg.lower() == "#%02x%02x%02x" % expected, jse_bg)
+
+    page.reload(wait_until="load")
+    page.wait_for_selector("#json-editor-a .cm-content", timeout=20000)
+    page.wait_for_timeout(700)
+    check("tema terakhir persist setelah reload",
+          page.evaluate("() => document.documentElement.dataset.theme") == "tokyo-night",
+          page.evaluate("() => document.documentElement.dataset.theme"))
+    check("select tema ikut nilai tersimpan", page.input_value("#theme-select") == "tokyo-night")
+    page.select_option("#theme-select", "one-dark")
+    page.wait_for_timeout(300)
 
     # ---------- SQL ----------
     page.click("#tab-sql")

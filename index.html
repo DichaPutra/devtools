@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="one-dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -10,6 +10,13 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%233fb950' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E"
     />
+    <script>
+      // terapkan tema tersimpan sebelum paint supaya tidak ada flash warna default
+      try {
+        var savedTheme = JSON.parse(localStorage.getItem('devtools.v1.setting.theme') || '"one-dark"');
+        if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
@@ -20,6 +27,16 @@
         <button role="tab" id="tab-sql" class="tab" data-tab="sql" aria-selected="false">SQL</button>
       </nav>
       <span class="spacer"></span>
+      <label class="field theme-pick">
+        <span>tema</span>
+        <select id="theme-select" aria-label="Tema warna">
+          <option value="one-dark">One Dark Pro</option>
+          <option value="dracula">Dracula</option>
+          <option value="nord">Nord</option>
+          <option value="gruvbox">Gruvbox Dark</option>
+          <option value="tokyo-night">Tokyo Night</option>
+        </select>
+      </label>
       <span class="badge" title="Tidak ada request keluar. Data tidak dikirim ke server mana pun.">offline-safe</span>
     </header>
 

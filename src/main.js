@@ -2,6 +2,22 @@ import 'vanilla-jsoneditor/themes/jse-theme-dark.css';
 import './style.css';
 import { createJsonTab } from './json-tab.js';
 import { createSqlTab } from './sql-tab.js';
+import { getSetting, setSetting } from './store.js';
+
+/* ---------- tema ---------- */
+const THEMES = ['one-dark', 'dracula', 'nord', 'gruvbox', 'tokyo-night'];
+const themeSelect = document.getElementById('theme-select');
+
+function applyTheme(name) {
+  const theme = THEMES.includes(name) ? name : 'one-dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  themeSelect.value = theme;
+  setSetting('theme', theme);
+  return theme;
+}
+
+applyTheme(getSetting('theme', 'one-dark'));
+themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
 
 /* ---------- toast ---------- */
 const toastEl = document.getElementById('toast');
