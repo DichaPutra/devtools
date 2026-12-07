@@ -101,10 +101,16 @@ with sync_playwright() as p:
     status2 = page.inner_text("#json-status")
     check("Repair varian unquoted key + trailing comma", "valid JSON" in status2, status2)
 
-    # --- docs: simpan, reload, buka lagi
+    # --- docs: toggle harus benar-benar menyembunyikan/menampilkan
+    check("docs bar tersembunyi saat boot", not page.is_visible("#json-docs"))
     page.click('#json-toolbar [data-act="docs"]')
-    page.wait_for_timeout(200)
-    check("panel docs terbuka", page.is_visible("#json-docs"))
+    page.wait_for_timeout(250)
+    check("panel docs terbuka setelah toggle", page.is_visible("#json-docs"))
+    page.click('#json-toolbar [data-act="docs"]')
+    page.wait_for_timeout(250)
+    check("panel docs tertutup saat toggle kedua", not page.is_visible("#json-docs"))
+    page.click('#json-toolbar [data-act="docs"]')
+    page.wait_for_timeout(250)
     page.fill("#json-doc-name", "ticoso")
     page.click('#json-docs [data-act="doc-save"]')
     page.wait_for_timeout(400)

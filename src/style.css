@@ -19,6 +19,12 @@
   box-sizing: border-box;
 }
 
+/* author rule (mis. .docs-bar { display:flex }) mengalahkan UA rule [hidden],
+   jadi harus ditegaskan supaya toggle Docs benar-benar menyembunyikan panel */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   height: 100%;
