@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Local devtools: JSON & SQL formatter. Semua proses di browser." />
+    <title>devtools — JSON & SQL formatter</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%233fb950' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-Df3zGFhu.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CKw_K755.css">
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="dot" aria-hidden="true"></span>devtools</div>
+      <nav class="tabs" role="tablist" aria-label="Mode">
+        <button role="tab" id="tab-json" class="tab is-active" data-tab="json" aria-selected="true">JSON</button>
+        <button role="tab" id="tab-sql" class="tab" data-tab="sql" aria-selected="false">SQL</button>
+      </nav>
+      <span class="spacer"></span>
+      <span class="badge" title="Tidak ada request keluar. Data tidak dikirim ke server mana pun.">offline-safe</span>
+    </header>
+
+    <main>
+      <!-- ============ JSON ============ -->
+      <section id="panel-json" class="panel is-active" role="tabpanel" aria-labelledby="tab-json">
+        <div class="toolbar" id="json-toolbar">
+          <button class="btn primary" data-act="format" title="Format (Ctrl/Cmd+Shift+F)">Format</button>
+          <button class="btn" data-act="minify" title="Satu baris tanpa spasi">Minify</button>
+          <button class="btn" data-act="sort" title="Urutkan key objek A→Z secara rekursif">Sort keys</button>
+          <button class="btn" data-act="repair" title="Perbaiki JSON rusak (jsonrepair)">Repair</button>
+          <label class="field" title="Indentasi">
+            <select id="json-indent" aria-label="Indentasi">
+              <option value="2" selected>2 spasi</option>
+              <option value="4">4 spasi</option>
+              <option value="tab">tab</option>
+            </select>
+          </label>
+          <span class="sep" aria-hidden="true"></span>
+          <button class="btn" data-act="copy">Copy</button>
+          <button class="btn" data-act="download">Download</button>
+          <button class="btn" data-act="load">Load</button>
+          <button class="btn danger" data-act="clear">Clear</button>
+          <span class="spacer"></span>
+          <button class="btn ghost" data-act="docs" aria-expanded="false">Docs ▾</button>
+          <input id="json-file" type="file" accept=".json,.txt,application/json,text/plain" hidden />
+        </div>
+
+        <div class="docs-bar" id="json-docs" hidden>
+          <label class="field">
+            <span>Dokumen</span>
+            <select id="json-doc-select" aria-label="Dokumen tersimpan"></select>
+          </label>
+          <label class="field">
+            <span>Simpan sebagai</span>
+            <input id="json-doc-name" type="text" placeholder="nama dokumen" autocomplete="off" spellcheck="false" />
+          </label>
+          <button class="btn" data-act="doc-save">Simpan</button>
+          <button class="btn danger" data-act="doc-delete">Hapus</button>
+          <span class="tiny" id="json-doc-meta"></span>
+        </div>
+
+        <div class="editor-wrap">
+          <div id="json-editor" class="jse-theme-dark"></div>
+        </div>
+        <div class="status" id="json-status"><span class="pill">siap</span></div>
+      </section>
+
+      <!-- ============ SQL ============ -->
+      <section id="panel-sql" class="panel" role="tabpanel" aria-labelledby="tab-sql" hidden>
+        <div class="toolbar">
+          <button class="btn primary" data-act="format" title="Format (Ctrl/Cmd+Shift+F)">Format</button>
+          <button class="btn" data-act="compact" title="Jadikan satu baris (string & komentar tidak diubah)">Compact</button>
+          <label class="field">
+            <span>Dialect</span>
+            <select id="sql-dialect" aria-label="Dialect">
+              <option value="mysql" selected>MySQL</option>
+              <option value="mariadb">MariaDB</option>
+              <option value="postgresql">PostgreSQL</option>
+              <option value="plsql">Oracle PL/SQL</option>
+              <option value="tsql">SQL Server</option>
+              <option value="sqlite">SQLite</option>
+              <option value="bigquery">BigQuery</option>
+              <option value="snowflake">Snowflake</option>
+              <option value="redshift">Redshift</option>
+              <option value="spark">Spark</option>
+              <option value="trino">Trino</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Keyword</span>
+            <select id="sql-case" aria-label="Keyword case">
+              <option value="upper" selected>UPPER</option>
+              <option value="lower">lower</option>
+              <option value="preserve">preserve</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Indent</span>
+            <select id="sql-tab" aria-label="Indentasi SQL">
+              <option value="2" selected>2</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <span class="sep" aria-hidden="true"></span>
+          <button class="btn" data-act="copy">Copy hasil</button>
+          <button class="btn" data-act="swap" title="Pakai hasil sebagai input">← Pakai hasil</button>
+          <button class="btn" data-act="download">Download</button>
+          <button class="btn danger" data-act="clear">Clear</button>
+          <span class="spacer"></span>
+          <button class="btn ghost" data-act="docs" aria-expanded="false">Docs ▾</button>
+        </div>
+
+        <div class="docs-bar" id="sql-docs" hidden>
+          <label class="field">
+            <span>Query tersimpan</span>
+            <select id="sql-doc-select" aria-label="Query tersimpan"></select>
+          </label>
+          <label class="field">
+            <span>Simpan sebagai</span>
+            <input id="sql-doc-name" type="text" placeholder="nama query" autocomplete="off" spellcheck="false" />
+          </label>
+          <button class="btn" data-act="doc-save">Simpan</button>
+          <button class="btn danger" data-act="doc-delete">Hapus</button>
+          <span class="tiny" id="sql-doc-meta"></span>
+        </div>
+
+        <div class="sql-grid">
+          <div class="pane">
+            <div class="pane-head">input <span class="tiny" id="sql-in-meta"></span></div>
+            <textarea id="sql-in" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="paste query di sini…"></textarea>
+          </div>
+          <div class="pane">
+            <div class="pane-head">hasil <span class="tiny" id="sql-out-meta"></span></div>
+            <textarea id="sql-out" spellcheck="false" readonly placeholder="hasil format muncul di sini"></textarea>
+          </div>
+        </div>
+        <div class="status" id="sql-status"><span class="pill">siap</span></div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
