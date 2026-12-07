@@ -7,13 +7,18 @@ Live: <https://devtools.dichaputra.my.id>
 
 ## Fitur
 
-**Tab JSON**
-- Text / tree / table mode (vanilla-jsoneditor)
+**Tab JSON — split view dua pane**
+- Pane **A** (default `text`) dan pane **B** (default `tree`), masing-masing bisa ganti
+  mode `text` / `tree` / `table`
+- Edit di satu pane langsung tercermin di pane lain (debounce 180 ms). Kalau isi pane
+  sumber tidak valid, pane sebelah dibiarkan utuh supaya tidak ikut rusak
+- Pane aktif ditandai garis hijau + label; toolbar bekerja pada isi model (kedua pane)
 - Format, Minify, Sort keys (rekursif A→Z), Repair (jsonrepair + pembersih koma berlebih)
-- Indentasi 2 / 4 / tab
-- Copy, Download, Load dari file
-- Status validasi langsung (valid + ukuran + jumlah baris, atau pesan error parser)
-- Dokumen bernama di localStorage (autosave + daftar dokumen)
+- Indentasi 2 / 4 / tab — tersimpan antar sesi
+- Copy, Download, Load dari file (berlaku untuk pane aktif)
+- Status validasi per pane + status global pane aktif (ukuran, jumlah baris, error parser)
+- Dokumen bernama di localStorage **per pane** (autosave + daftar dokumen), meniru
+  perilaku `local.<nama>` di jsoneditoronline
 
 **Tab SQL**
 - `sql-formatter`: MySQL, MariaDB, PostgreSQL, Oracle PL/SQL, SQL Server, SQLite, BigQuery, Snowflake, Redshift, Spark, Trino

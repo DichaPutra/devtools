@@ -28,7 +28,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
     pg = ctx.new_page()
     pg.goto("https://devtools.dichaputra.my.id/", wait_until="load")
-    pg.wait_for_selector("#json-editor .cm-content", timeout=20000)
+    pg.wait_for_selector("#json-editor-a .cm-content", timeout=20000)
     pg.set_input_files("#json-file", FILE)
     pg.wait_for_timeout(500)
     pg.click('#json-toolbar [data-act="format"]')
