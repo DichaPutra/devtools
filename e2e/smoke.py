@@ -4,7 +4,8 @@ import re
 import sys
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:8140/"
+import os
+BASE = os.environ.get("DEVTOOLS_BASE", "http://127.0.0.1:8140/")
 MESSY = '{"zeta":1,"alpha":{"c":3,"b":[1,2,{"y":9,"x":8}]},"mid":"keep  spaces"}'
 BROKEN = '{"a":1, "b": [1,2,,], "c": "x"'
 
