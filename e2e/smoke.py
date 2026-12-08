@@ -239,6 +239,98 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     check("SQL postgres jaga quoted identifier", '"Users"' in page.input_value("#sql-out"), page.input_value("#sql-out")[:120])
 
+    # ---------- DIFF ----------
+    page.click("#tab-diff")
+    page.wait_for_timeout(500)
+    check("tab Diff aktif", page.is_visible("#diff-a"))
+    check("diff kosong -> placeholder", "tempel teks" in page.inner_text("#diff-out"), page.inner_text("#diff-out")[:80])
+
+    A_TXT = "alpha\nbeta\ngamma\ndelta"
+    B_TXT = "alpha\nBETA\ngamma\ndelta\nepsilon"
+    page.fill("#diff-a", A_TXT)
+    page.fill("#diff-b", B_TXT)
+    page.wait_for_timeout(800)
+
+    def diff_counts():
+        return page.evaluate(
+            """() => {
+              const c = {same:0, mod:0, add:0, del:0};
+              document.querySelectorAll('#diff-out .drow').forEach(r => {
+                for (const k in c) if (r.classList.contains(k)) c[k]++;
+              });
+              return c;
+            }"""
+        )
+
+    c0 = diff_counts()
+    check("diff: 3 baris sama", c0["same"] == 3, c0)
+    check("diff: 1 baris modified", c0["mod"] == 1, c0)
+    check("diff: 1 baris added", c0["add"] == 1, c0)
+    check("diff: 0 baris deleted", c0["del"] == 0, c0)
+    check("diff: word-level highlight ada di baris modified",
+          page.eval_on_selector_all("#diff-out .drow.mod .w-del", "e => e.length") >= 1
+          and page.eval_on_selector_all("#diff-out .drow.mod .w-add", "e => e.length") >= 1)
+    check("diff: status menyebut 3 sama / 2 tambah / 1 hapus",
+          "3 sama" in page.inner_text("#diff-status") and "2 ditambah" in page.inner_text("#diff-status"),
+          page.inner_text("#diff-status"))
+    check("diff: stats +2 -1", page.inner_text("#diff-stats").replace(" ", "") == "+2−1", page.inner_text("#diff-stats"))
+
+    # unified view
+    page.select_option("#diff-view", "unified")
+    page.wait_for_timeout(500)
+    urows = page.eval_on_selector_all("#diff-out .urow", "e => e.length")
+    check("diff unified: baris mod dipecah jadi -/+", urows == 6, urows)
+    page.select_option("#diff-view", "split")
+    page.wait_for_timeout(400)
+
+    # ignore case
+    page.check("#diff-ignore-case")
+    page.wait_for_timeout(600)
+    c1 = diff_counts()
+    check("ignore case -> BETA == beta", c1["mod"] == 0 and c1["same"] == 4, c1)
+    page.uncheck("#diff-ignore-case")
+    page.wait_for_timeout(500)
+
+    # ignore whitespace
+    page.fill("#diff-a", "  alpha\nbeta")
+    page.fill("#diff-b", "alpha\nbeta")
+    page.wait_for_timeout(700)
+    check("tanpa ignore spasi -> 1 baris beda", diff_counts()["mod"] == 1, diff_counts())
+    page.check("#diff-ignore-ws")
+    page.wait_for_timeout(700)
+    c2 = diff_counts()
+    check("ignore spasi -> dianggap sama", c2["mod"] == 0 and c2["same"] == 2, c2)
+    page.uncheck("#diff-ignore-ws")
+    page.wait_for_timeout(400)
+
+    # swap
+    page.fill("#diff-a", A_TXT)
+    page.fill("#diff-b", B_TXT)
+    page.wait_for_timeout(800)
+    page.click('#panel-diff [data-act="swap"]')
+    page.wait_for_timeout(700)
+    c3 = diff_counts()
+    check("swap -> added jadi deleted", c3["del"] == 1 and c3["add"] == 0, c3)
+    check("swap -> isi textarea tertukar", page.input_value("#diff-a") == B_TXT.strip() or page.input_value("#diff-a") == B_TXT,
+          page.input_value("#diff-a")[:40])
+
+    # persist setelah reload
+    page.reload(wait_until="load")
+    page.wait_for_selector("#diff-a", state="visible", timeout=20000)
+    page.wait_for_timeout(800)
+    check("hash tab diff bertahan setelah reload", page.evaluate("() => location.hash") == "#diff", page.evaluate("() => location.hash"))
+    page.wait_for_timeout(600)
+    check("diff A persist setelah reload", page.input_value("#diff-a") == B_TXT, page.input_value("#diff-a")[:60])
+    check("diff B persist setelah reload", page.input_value("#diff-b") == A_TXT, page.input_value("#diff-b")[:60])
+    check("diff hasil render ulang setelah reload", page.eval_on_selector_all("#diff-out .drow", "e => e.length") > 0)
+
+    # clear
+    page.once("dialog", lambda d: d.accept())
+    page.click('#panel-diff [data-act="clear"]')
+    page.wait_for_timeout(600)
+    check("diff clear -> dua sisi kosong", page.input_value("#diff-a") == "" and page.input_value("#diff-b") == "")
+    check("diff clear -> placeholder balik", "tempel teks" in page.inner_text("#diff-out"))
+
     # ---------- mobile ----------
     page.click("#tab-json")
     page.wait_for_timeout(700)

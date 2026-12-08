@@ -10,6 +10,7 @@
     "preview": "vite preview --port 8140"
   },
   "dependencies": {
+    "diff": "^8.0.4",
     "jsonrepair": "^3.15.0",
     "sql-formatter": "^15.10.0",
     "vanilla-jsoneditor": "^3.13.1"

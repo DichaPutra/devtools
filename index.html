@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="Local devtools: JSON & SQL formatter. Semua proses di browser." />
-    <title>devtools — JSON & SQL formatter</title>
+    <meta name="description" content="Local devtools: JSON & SQL formatter, diff checker. Semua proses di browser." />
+    <title>devtools — JSON & SQL formatter, diff checker</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%233fb950' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E"
@@ -25,6 +25,7 @@
       <nav class="tabs" role="tablist" aria-label="Mode">
         <button role="tab" id="tab-json" class="tab is-active" data-tab="json" aria-selected="true">JSON</button>
         <button role="tab" id="tab-sql" class="tab" data-tab="sql" aria-selected="false">SQL</button>
+        <button role="tab" id="tab-diff" class="tab" data-tab="diff" aria-selected="false">Diff</button>
       </nav>
       <span class="spacer"></span>
       <label class="field theme-pick">
@@ -182,6 +183,47 @@
           </div>
         </div>
         <div class="status" id="sql-status"><span class="pill">siap</span></div>
+      </section>
+
+      <!-- ============ DIFF ============ -->
+      <section id="panel-diff" class="panel" role="tabpanel" aria-labelledby="tab-diff" hidden>
+        <div class="toolbar">
+          <button class="btn primary" data-act="compare" title="Bandingkan sekarang (Ctrl/Cmd+Enter)">Bandingkan</button>
+          <label class="field" title="Abaikan perbedaan spasi (spasi berlebih & indentasi)">
+            <input type="checkbox" id="diff-ignore-ws" /><span>ignore spasi</span>
+          </label>
+          <label class="field" title="Abaikan besar/kecil huruf">
+            <input type="checkbox" id="diff-ignore-case" /><span>ignore case</span>
+          </label>
+          <label class="field">
+            <span>tampilan</span>
+            <select id="diff-view" aria-label="Tampilan diff">
+              <option value="split" selected>side-by-side</option>
+              <option value="unified">unified</option>
+            </select>
+          </label>
+          <span class="sep" aria-hidden="true"></span>
+          <button class="btn" data-act="swap" title="Tukar posisi sumber dan pembanding">Tukar A↔B</button>
+          <button class="btn" data-act="copy" title="Salin diff berformat teks">Copy diff</button>
+          <button class="btn" data-act="download" title="Unduh diff sebagai .txt">Download</button>
+          <button class="btn danger" data-act="clear" title="Kosongkan kedua sisi">Clear</button>
+          <span class="spacer"></span>
+          <span class="tiny" id="diff-stats">+0 −0</span>
+        </div>
+
+        <div class="diff-grid">
+          <div class="pane">
+            <div class="pane-head">A · original <span class="tiny" id="diff-meta-a"></span></div>
+            <textarea id="diff-a" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="tempel teks / JSON asli di sini…"></textarea>
+          </div>
+          <div class="pane">
+            <div class="pane-head">B · modified <span class="tiny" id="diff-meta-b"></span></div>
+            <textarea id="diff-b" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="tempel teks pembanding di sini…"></textarea>
+          </div>
+        </div>
+
+        <div class="diff-out is-empty" id="diff-out" aria-live="polite">tempel teks di A dan B, hasil diff muncul di sini</div>
+        <div class="status" id="diff-status"><span class="pill">siap</span></div>
       </section>
     </main>
 

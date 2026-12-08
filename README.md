@@ -1,7 +1,8 @@
 # devtools
 
-Formatter JSON & SQL, 100% client-side. Tidak ada request keluar — data tidak pernah
-dikirim ke server mana pun, semua proses (parse, format, simpan dokumen) jalan di browser.
+Formatter JSON & SQL + diff checker teks, 100% client-side. Tidak ada request keluar — data
+tidak pernah dikirim ke server mana pun, semua proses (parse, format, diff, simpan dokumen)
+jalan di browser.
 
 Live: <https://devtools.dichaputra.my.id>
 
@@ -21,6 +22,17 @@ Live: <https://devtools.dichaputra.my.id>
 - Dokumen bernama di localStorage **per pane** (autosave + daftar dokumen), meniru
   perilaku `local.<nama>` di jsoneditoronline
 
+**Tab Diff (teks)** — acuan UX: diffchecker.com, hanya mode teks
+- Dua textarea **A (original)** / **B (modified)**, hasil diff langsung tampil (debounce 220 ms)
+- `side-by-side`: dua kolom berjajar dengan nomor baris kiri/kanan; baris `same` netral,
+  `del` merah, `add` hijau, `mod` di-highlight **per kata** (kata yang berubah saja)
+- `unified`: satu kolom dengan penanda `-` / `+` (baris modified dipecah jadi dua baris)
+- Opsi `ignore spasi` (spasi berlebih + indentasi dinormalkan) dan `ignore case`
+- Tukar A↔B, Copy diff (format `--- A / +++ B`), Download .txt, Clear
+- Statistik `+n −m` di toolbar + ringkasan `n sama · n ditambah · n dihapus` di status bar
+- Batas render 6000 baris (sisanya diberi notice), normalisasi baris `\r\n` → `\n`
+- Isi A/B dan opsi disimpan di localStorage
+
 **Tema warna**
 - 5 pilihan: *One Dark Pro* (default), *Dracula*, *Nord*, *Gruvbox Dark*, *Tokyo Night*
 - Satu select di header; pilihan disimpan di localStorage dan diterapkan sebelum paint
@@ -38,8 +50,8 @@ Live: <https://devtools.dichaputra.my.id>
 
 | Shortcut | Aksi |
 | --- | --- |
-| `Ctrl/Cmd + Shift + F` | Format tab aktif |
-| `Ctrl/Cmd + Enter` | Format (tab SQL) |
+| `Ctrl/Cmd + Shift + F` | Format tab aktif (JSON / SQL) |
+| `Ctrl/Cmd + Enter` | Format (tab SQL) / Bandingkan (tab Diff) |
 | `Tab` di textarea SQL | indentasi 2/4 spasi |
 
 ## Develop
@@ -58,8 +70,8 @@ cd docs && python3 -m http.server 8140 &
 cd .. && /usr/bin/python3 e2e/smoke.py
 ```
 
-Smoke test Playwright: 69 assertion (dua pane independen: load/format/sort/minify/repair/
-indent/clear hanya menyentuh pane aktif, docs persist per pane, mode per pane, tema warna,
+Smoke test Playwright: 90 assertion (dua pane JSON independen, tab Diff: baris same/mod/
+add/del, word-level highlight, unified, ignore spasi & case, swap, persist, clear, tema warna,
 SQL format per dialect, compact, mobile overflow, JS error).
 
 ## Deploy

@@ -602,6 +602,137 @@ select.mini {
   background: var(--bg-2);
 }
 
+/* ---------- DIFF ---------- */
+.diff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line-soft);
+  height: clamp(140px, 28vh, 320px);
+  flex: 0 0 auto;
+}
+
+.diff-grid .pane textarea {
+  font-size: 12.5px;
+}
+
+.field input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+
+.diff-out {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow: auto;
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.diff-out.is-empty {
+  display: grid;
+  place-items: center;
+  color: var(--fg-faint);
+  font-family: var(--sans);
+  font-size: 12px;
+}
+
+.dview {
+  width: 100%;
+}
+
+.drow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 52px minmax(0, 1fr);
+}
+
+.dcode {
+  padding: 0 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-left: 1px solid var(--line-soft);
+}
+
+.dno {
+  padding: 0 8px;
+  text-align: right;
+  color: var(--fg-faint);
+  background: var(--bg-2);
+  border-right: 1px solid var(--line-soft);
+  user-select: none;
+  font-size: 11px;
+}
+
+.dno.is-del {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.dno.is-add {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.dcode.is-del {
+  background: var(--danger-soft);
+}
+
+.dcode.is-add {
+  background: var(--ok-soft);
+}
+
+.dcode.is-void {
+  background: color-mix(in srgb, var(--bg-2) 55%, transparent);
+}
+
+.w-del {
+  background: color-mix(in srgb, var(--danger) 34%, transparent);
+  border-radius: 2px;
+}
+
+.w-add {
+  background: color-mix(in srgb, var(--ok) 34%, transparent);
+  border-radius: 2px;
+}
+
+.dview.unified .urow {
+  display: grid;
+  grid-template-columns: 52px 52px minmax(0, 1fr);
+}
+
+.urow.del {
+  background: var(--danger-soft);
+}
+
+.urow.add {
+  background: var(--ok-soft);
+}
+
+.urow .dsign {
+  display: inline-block;
+  width: 1.4em;
+  color: var(--fg-faint);
+}
+
+.urow.del .dsign {
+  color: var(--danger);
+}
+
+.urow.add .dsign {
+  color: var(--ok);
+}
+
+.dmore {
+  padding: 8px 12px;
+  color: var(--warn);
+  background: var(--bg-2);
+  border-top: 1px solid var(--line-soft);
+}
+
 /* ---------- status ---------- */
 .status {
   display: flex;
@@ -689,6 +820,11 @@ select.mini {
   .json-grid {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
+  }
+  .diff-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    height: clamp(180px, 34vh, 300px);
   }
   .pane-docs select,
   .pane-docs input {
