@@ -84,3 +84,4 @@ GitHub Pages dari branch `main`, folder `/docs`. `public/CNAME` berisi
 - `vanilla-jsoneditor` — ISC (Jos de Jong)
 - `sql-formatter` — MIT
 - `jsonrepair` — ISC
+- `diff` (jsdiff) — BSD-3-Clause
