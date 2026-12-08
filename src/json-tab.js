@@ -5,7 +5,6 @@ import * as store from './store.js';
 const SAMPLE =
   '{"meta":{"tool":"devtools","owner":"dichaputra"},"items":[{"id":1,"ok":true},{"id":2,"ok":false}]}';
 const PANE_IDS = ['a', 'b'];
-const SYNC_DELAY = 180;
 
 export function createJsonTab({ toast }) {
   const indentSelect = document.getElementById('json-indent');
@@ -16,7 +15,6 @@ export function createJsonTab({ toast }) {
 
   const panes = {};
   let active = 'a';
-  let syncTimer = null;
   let mounted = false;
 
   const indentChars = () =>
@@ -87,12 +85,11 @@ export function createJsonTab({ toast }) {
             indentation: 2,
             tabSize: 2,
             askToFormat: false,
-            onChange: (content, previous, { contentErrors }) => {
+            onChange: (content, previous) => {
               if (applying) return;
               store.saveCurrent(`json.${id}`, pane.text());
               renderFoot();
               if (id === active) renderStatus();
-              if (!contentErrors) scheduleSync(id);
             },
             onError: (err) => {
               if (id === active) setStatus('err', err.message || String(err));
@@ -192,8 +189,6 @@ export function createJsonTab({ toast }) {
       if (editor) editor.updateProps({ mode: modeSel.value });
       renderFoot();
       if (id === active) renderStatus();
-      // teks pane lain tetap sumber kebenaran; tarik ulang isi bila jadi text mode
-      if (modeSel.value === 'text') scheduleSync(id === 'a' ? 'b' : 'a');
     });
 
     docSel.addEventListener('change', () => pane.loadDoc());
@@ -206,33 +201,6 @@ export function createJsonTab({ toast }) {
       return { json: JSON.parse(text) };
     } catch {
       return { text };
-    }
-  }
-
-  /* ---------------- sync antar pane ---------------- */
-  function scheduleSync(fromId) {
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => syncFrom(fromId), SYNC_DELAY);
-  }
-
-  function syncFrom(fromId) {
-    const from = panes[fromId];
-    const to = panes[fromId === 'a' ? 'b' : 'a'];
-    if (!from || !to || !from.mounted || !to.mounted) return;
-
-    const source = from.content();
-    const targetIsText = to.mode() === 'text';
-
-    if (typeof source.text === 'string') {
-      let parsed;
-      try {
-        parsed = JSON.parse(source.text);
-      } catch {
-        return; // input tidak valid: biarkan pane sebelah utuh
-      }
-      to.apply(targetIsText ? { text: JSON.stringify(parsed, null, indentChars()) } : { json: parsed });
-    } else if (source.json !== undefined) {
-      to.apply(targetIsText ? { text: JSON.stringify(source.json, null, indentChars()) } : { json: source.json });
     }
   }
 
@@ -261,16 +229,30 @@ export function createJsonTab({ toast }) {
     renderStatus();
   }
 
-  /* ---------------- aksi toolbar (model-wide) ---------------- */
+  /* ---------------- aksi toolbar (pane aktif saja) ---------------- */
+  /**
+   * Terapkan teks hasil aksi ke pane AKTIF saja. Pane lain sengaja tidak disentuh
+   * supaya dua JSON bisa ditempel bersebelahan untuk dibandingkan.
+   */
   function applyModel(text, { parse = true } = {}) {
-    const content = parse ? { json: JSON.parse(text) } : null;
-    for (const id of PANE_IDS) {
-      const pane = panes[id];
-      if (!pane.mounted) continue;
-      if (pane.mode() === 'text') pane.apply({ text });
-      else if (content) pane.apply(content);
-      else pane.apply(safeJsonContent(text));
+    const pane = panes[active];
+    if (!pane?.mounted) return;
+    if (pane.mode() === 'text') {
+      pane.apply({ text });
+      return;
     }
+    if (!parse) {
+      pane.apply(safeJsonContent(text));
+      return;
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      pane.apply({ text });
+      return;
+    }
+    pane.apply({ json: parsed });
   }
 
   function parseActiveOrThrow() {
@@ -358,10 +340,11 @@ export function createJsonTab({ toast }) {
       fileInput.click();
     },
     clear() {
-      if (!confirm('Kosongkan kedua pane? Dokumen tersimpan tidak terhapus.')) return;
-      for (const id of PANE_IDS) panes[id].apply(id === 'a' || panes[id].mode() === 'text' ? { text: '' } : { json: null });
-      setStatus('idle', 'kosong');
-      toast('dibersihkan');
+      if (!confirm(`Kosongkan pane ${active.toUpperCase()}? Dokumen tersimpan tidak terhapus.`)) return;
+      const pane = panes[active];
+      pane.apply(pane.mode() === 'text' ? { text: '' } : { json: null });
+      renderStatus();
+      toast(`pane ${active.toUpperCase()} dibersihkan`);
     },
     'pane-docs'(btn) {
       panes[btn.dataset.pane].toggleDocs();
@@ -412,7 +395,6 @@ export function createJsonTab({ toast }) {
     const pane = panes[id];
     pane.apply(pane.mode() === 'text' ? { text } : safeJsonContent(text));
     pane.setCurrentDoc(file.name.replace(/\.(json|txt)$/i, ''));
-    scheduleSync(id);
     toast(`dimuat ke pane ${id.toUpperCase()}: ${file.name}`);
     fileInput.value = '';
   });
@@ -440,12 +422,15 @@ export function createJsonTab({ toast }) {
     panes.b = makePane('b');
 
     await panes.a.mount({ text: savedA || SAMPLE });
+    // pane B punya isi sendiri — jangan disemai dari pane A, supaya bisa compare 2 JSON
     await panes.b.mount(
       savedB
         ? panes.b.mode() === 'text'
           ? { text: savedB }
           : safeJsonContent(savedB)
-        : safeJsonContent(panes.a.text() || SAMPLE)
+        : panes.b.mode() === 'text'
+          ? { text: '' }
+          : { json: null }
     );
 
     PANE_IDS.forEach((id) => {

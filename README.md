@@ -7,12 +7,13 @@ Live: <https://devtools.dichaputra.my.id>
 
 ## Fitur
 
-**Tab JSON — split view dua pane**
-- Pane **A** (default `text`) dan pane **B** (default `tree`), masing-masing bisa ganti
-  mode `text` / `tree` / `table`
-- Edit di satu pane langsung tercermin di pane lain (debounce 180 ms). Kalau isi pane
-  sumber tidak valid, pane sebelah dibiarkan utuh supaya tidak ikut rusak
-- Pane aktif ditandai garis hijau + label; toolbar bekerja pada isi model (kedua pane)
+**Tab JSON — dua pane independen (buat compare)**
+- Pane **A** dan pane **B** sama-sama default `text`, masing-masing bisa ganti mode
+  `text` / `tree` / `table`
+- Isi dua pane **tidak saling menyebar**: edit, Load file, Format, Minify, Sort, Repair,
+  ganti indentasi, dan Clear semuanya hanya menyentuh **pane aktif** — jadi dua JSON bisa
+  ditempel bersebelahan lalu dibandingkan manual
+- Pane aktif ditandai garis hijau + label `pane aktif: A|B` di toolbar
 - Format, Minify, Sort keys (rekursif A→Z), Repair (jsonrepair + pembersih koma berlebih)
 - Indentasi 2 / 4 / tab — tersimpan antar sesi
 - Copy, Download, Load dari file (berlaku untuk pane aktif)
@@ -57,8 +58,9 @@ cd docs && python3 -m http.server 8140 &
 cd .. && /usr/bin/python3 e2e/smoke.py
 ```
 
-Smoke test Playwright: 27 assertion (format, minify, sort, repair, indent, docs persist,
-SQL format per dialect, compact, autosave, mobile overflow, JS error).
+Smoke test Playwright: 69 assertion (dua pane independen: load/format/sort/minify/repair/
+indent/clear hanya menyentuh pane aktif, docs persist per pane, mode per pane, tema warna,
+SQL format per dialect, compact, mobile overflow, JS error).
 
 ## Deploy
 

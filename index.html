@@ -44,10 +44,10 @@
       <!-- ============ JSON ============ -->
       <section id="panel-json" class="panel is-active" role="tabpanel" aria-labelledby="tab-json">
         <div class="toolbar" id="json-toolbar">
-          <button class="btn primary" data-act="format" title="Format (Ctrl/Cmd+Shift+F)">Format</button>
-          <button class="btn" data-act="minify" title="Satu baris tanpa spasi">Minify</button>
-          <button class="btn" data-act="sort" title="Urutkan key objek A→Z secara rekursif">Sort keys</button>
-          <button class="btn" data-act="repair" title="Perbaiki JSON rusak (jsonrepair)">Repair</button>
+          <button class="btn primary" data-act="format" title="Format pane aktif (Ctrl/Cmd+Shift+F)">Format</button>
+          <button class="btn" data-act="minify" title="Satu baris tanpa spasi (pane aktif)">Minify</button>
+          <button class="btn" data-act="sort" title="Urutkan key objek A→Z secara rekursif (pane aktif)">Sort keys</button>
+          <button class="btn" data-act="repair" title="Perbaiki JSON rusak (jsonrepair) di pane aktif">Repair</button>
           <label class="field" title="Indentasi">
             <select id="json-indent" aria-label="Indentasi">
               <option value="2" selected>2 spasi</option>
@@ -59,7 +59,7 @@
           <button class="btn" data-act="copy">Copy</button>
           <button class="btn" data-act="download">Download</button>
           <button class="btn" data-act="load">Load</button>
-          <button class="btn danger" data-act="clear">Clear</button>
+          <button class="btn danger" data-act="clear" title="Kosongkan pane aktif (dokumen tersimpan tetap ada)">Clear</button>
           <span class="spacer"></span>
           <span class="tiny" id="json-target">pane aktif: A</span>
           <input id="json-file" type="file" accept=".json,.txt,application/json,text/plain" hidden />
@@ -91,8 +91,8 @@
             <div class="pane-head">
               <span class="pane-label">B</span>
               <select id="json-mode-b" class="mini" aria-label="Mode pane B">
-                <option value="text">text</option>
-                <option value="tree" selected>tree</option>
+                <option value="text" selected>text</option>
+                <option value="tree">tree</option>
                 <option value="table">table</option>
               </select>
               <span class="spacer"></span>
